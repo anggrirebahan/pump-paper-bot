@@ -11,18 +11,22 @@
 //
 // Entry (all must hold, evaluated on each batch for coins created recently):
 //   - coin age between 2 and 60 slots since its CreateEvent
-//   - at least 3 trades seen, buy volume at least 1.5x sell volume
-//   - real SOL reserve at least 0.5 SOL (somebody else funded the curve)
+//   - at least 5 trades seen, buy volume at least 1.5x sell volume
+//   - real SOL reserve at least 1 SOL (somebody else funded the curve)
 //   - price between creation price and +25% (early, not already vertical;
 //     chasing later momentum graded worse on the dev window)
 //   - size cap allows at least the 0.01 SOL guardrail round trip
 // Stake: up to 0.1 SOL, in practice bound by the per-reply size cap (1% of
 // real reserve). Max 5 open positions (the harness cap), one position per
-// coin ever, at most 28 coins total: enough buffer over the 20-coin
+// coin ever, at most 24 coins total: enough buffer over the 20-coin
 // guardrail, few enough that fees cannot bleed the account in a bad window.
-// Dev-window grades while tuning: -0.11 SOL for a 60-coin fast-exit version,
-// -0.017 SOL for this version (27 coins, guardrails met), versus -0.47 SOL
-// for the kit sniper pilot and -4.4 / -9.4 SOL for reversion / momentum.
+// Iteration after the first submission (-0.0167 SOL, below hold-cash):
+// gains concentrated in 3 coins while marginal entries bled fees, so entry
+// selection tightened (5 trades, 1 SOL reserve, 24 coins). Dev grade of
+// this version: +0.0011 SOL, 24 round trips, win rate 16.7%, guardrails
+// met. Rejected while tuning: tighter stop/time-stop (-0.064), letting
+// winners run to 5x (-0.018), reserve 1.5 SOL (-0.014), 8 trades (-0.017),
+// narrower price band (-0.041).
 //
 // Exit (full position, checked every batch against the latest reserves).
 // Winners are left to run: tight take-profits graded worse, because the
@@ -38,12 +42,12 @@ import { runBot, type OrderInput } from './vendor/makefun-bot.ts';
 
 const STAKE = 100_000_000n; // 0.1 SOL
 const MIN_BUY = 10_000_000n; // 0.01 SOL guardrail round trip
-const MAX_COINS = 28;
+const MAX_COINS = 24;
 const MIN_AGE_SLOTS = 2;
 const MAX_AGE_SLOTS = 60;
-const MIN_TRADES = 3;
+const MIN_TRADES = 5;
 const MIN_BUY_SELL_RATIO = 1.5;
-const MIN_REAL_RESERVE = 500_000_000n; // 0.5 SOL
+const MIN_REAL_RESERVE = 1_000_000_000n; // 1 SOL
 const MIN_PRICE_UP = 1.0;
 const MAX_PRICE_UP = 1.25;
 const TAKE_PROFIT = 3.0;
